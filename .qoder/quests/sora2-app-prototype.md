@@ -226,7 +226,74 @@ The JSON payload contains:
 - One Project has many Generation Requests (original + edits)
 - Generation Requests link to parent request for edit tracking
 
-## Technology Considerations
+## Technology Stack
+
+### Recommended Technology Stack for MVP
+
+**Architecture Pattern:**
+- Monorepo structure with frontend and backend in single repository
+- Clear separation of concerns between client and server
+- Shared TypeScript types between frontend and backend
+
+**Frontend Stack:**
+- **Framework:** Next.js 14+ (React-based with App Router)
+  - Built-in routing and API routes
+  - Server-side rendering capabilities
+  - Image optimization
+  - TypeScript support out of the box
+- **Language:** TypeScript
+- **UI Library:** React 18+
+- **Styling:** Tailwind CSS for rapid UI development
+- **State Management:** React Context API + React Query for server state
+- **Form Handling:** React Hook Form with Zod validation
+- **HTTP Client:** Axios or native fetch with React Query
+- **File Upload:** React Dropzone
+- **Video Player:** Video.js or React Player
+
+**Backend Stack:**
+- **Runtime:** Node.js 20+ LTS
+- **Framework:** Express.js with TypeScript
+- **Language:** TypeScript
+- **API Style:** RESTful API
+- **Authentication:** JWT (jsonwebtoken) + bcrypt for password hashing
+- **Session Management:** express-session with connect-pg-simple
+- **Job Queue:** Bull (Redis-based) for asynchronous video processing
+- **File Upload:** Multer for handling multipart/form-data
+- **Validation:** Zod for request validation
+- **ORM:** Prisma for database access
+
+**Database:**
+- **Primary Database:** PostgreSQL 15+
+  - Relational structure for users, projects, requests
+  - JSONB support for flexible parameter storage
+  - Strong consistency guarantees
+- **Cache/Queue:** Redis 7+
+  - Session storage
+  - Job queue for Bull
+  - Caching layer for frequently accessed data
+
+**File Storage:**
+- **Development:** Local file system
+- **Production:** AWS S3 or compatible object storage
+  - Reference image storage
+  - Generated video storage
+  - Signed URLs for secure access
+
+**Development Tools:**
+- **Package Manager:** pnpm (fast, efficient disk space usage)
+- **Code Quality:** ESLint + Prettier
+- **Git Hooks:** Husky + lint-staged
+- **API Testing:** Jest + Supertest
+- **E2E Testing:** Playwright (future)
+
+**DevOps & Deployment:**
+- **Containerization:** Docker + Docker Compose
+- **Environment Management:** dotenv
+- **Process Management:** PM2 (production)
+- **Logging:** Winston or Pino
+- **Monitoring:** Future consideration
+
+### Technology Considerations
 
 ### Frontend Requirements
 - Responsive web interface
@@ -438,6 +505,391 @@ The MVP design accommodates future monetization features:
 - User feedback collection
 - Monetization infrastructure readiness
 - Scalability validation
+
+## Implementation Roadmap
+
+### Phase 1: Project Setup and Foundation (Week 1)
+
+**Goal:** Establish development environment and basic project structure
+
+**Tasks:**
+- Initialize monorepo structure with pnpm workspaces
+- Set up Next.js frontend application
+- Set up Express backend application
+- Configure TypeScript for both frontend and backend
+- Set up PostgreSQL database with Docker
+- Set up Redis for session and queue management
+- Configure Prisma ORM with initial schema
+- Set up ESLint, Prettier, and Husky
+- Create Docker Compose for local development
+- Initialize Git repository with proper .gitignore
+
+**Deliverables:**
+- Running development environment
+- Database connection established
+- Basic health check endpoints
+- Development documentation (README)
+
+### Phase 2: Authentication System (Week 1-2)
+
+**Goal:** Implement user registration and login functionality
+
+**Tasks:**
+- Design and implement User database schema
+- Create registration API endpoint with validation
+- Create login API endpoint with JWT generation
+- Implement password hashing with bcrypt
+- Create session management with Redis
+- Build registration page UI
+- Build login page UI
+- Implement protected route middleware
+- Create authentication context in frontend
+- Add logout functionality
+
+**Deliverables:**
+- Working registration and login flow
+- Protected API routes
+- User session persistence
+- Authentication UI pages
+
+### Phase 3: Project Management Core (Week 2-3)
+
+**Goal:** Implement project creation and listing functionality
+
+**Tasks:**
+- Design Project and GenerationRequest database schemas
+- Implement project creation API
+- Implement project listing API with pagination
+- Implement project detail API
+- Build project dashboard UI
+- Create project list component with filtering
+- Implement project detail view
+- Add project status tracking
+
+**Deliverables:**
+- Project CRUD operations
+- Project dashboard interface
+- Project list with filtering
+
+### Phase 4: Multi-Step Prompt Builder (Week 3-5)
+
+**Goal:** Create the five-step video generation workflow
+
+**Tasks:**
+
+**Step 1 - Scene Description:**
+- Build text editor component with character count
+- Implement form state management
+- Add validation for description input
+
+**Step 2 - Reference Upload:**
+- Implement image upload API endpoint
+- Set up file storage (local or S3)
+- Build image upload UI with drag-and-drop
+- Add image preview functionality
+- Implement file size and format validation
+
+**Step 3 - Visual Parameters:**
+- Create dropdown components for camera, lighting, style
+- Build visual preview system
+- Prepare or source preview images for each parameter option
+- Implement preview image display logic
+- Create responsive layout for parameters and previews
+
+**Step 4 - Character Dialogue:**
+- Build dialogue input component
+- Support multiple dialogue entries
+- Implement add/remove dialogue functionality
+
+**Step 5 - Duration and Scenes:**
+- Create duration selection UI
+- Build scene breakdown interface
+- Implement scene timing controls
+- Add scene validation logic
+
+**Integration:**
+- Create multi-step wizard navigation
+- Implement progress indicator
+- Add step validation
+- Build storyboard preview component
+- Implement form data persistence across steps
+
+**Deliverables:**
+- Complete five-step workflow UI
+- Form validation at each step
+- Storyboard preview functionality
+- Draft project saving
+
+### Phase 5: Sora2 API Integration (Week 5-6)
+
+**Goal:** Connect to Sora2 API and implement video generation submission
+
+**Tasks:**
+- Research and document Sora2 API specifications
+- Create Sora2 API client service
+- Implement API authentication handling
+- Build JSON payload transformation logic
+- Create video generation submission endpoint
+- Implement API request storage in database
+- Set up error handling for API failures
+- Add API rate limiting and quota tracking
+- Create job queue with Bull for request processing
+- Implement retry logic for failed requests
+
+**Deliverables:**
+- Working Sora2 API integration
+- Request submission functionality
+- Job queue system
+- Error handling and logging
+
+### Phase 6: Asynchronous Processing and Notifications (Week 6-7)
+
+**Goal:** Implement status tracking and notification system
+
+**Tasks:**
+- Create job worker for processing video requests
+- Implement status polling mechanism for Sora2 API
+- Build status update API endpoints
+- Create notification service
+- Implement in-app notification UI
+- Add real-time status updates (polling or websocket)
+- Build notification center component
+- Implement video result retrieval and storage
+- Add video download functionality
+
+**Deliverables:**
+- Asynchronous video processing
+- Real-time status updates
+- Notification system
+- Video preview and download
+
+### Phase 7: Project History and Editing (Week 7-8)
+
+**Goal:** Enable users to view history and edit previous projects
+
+**Tasks:**
+- Implement project history API with filtering and sorting
+- Build project history UI with search functionality
+- Create project detail view with all parameters
+- Implement "Edit and Regenerate" functionality
+- Add version tracking for edited projects
+- Create comparison view for original and edited versions
+- Implement project deletion (soft delete)
+
+**Deliverables:**
+- Complete project history interface
+- Edit and regenerate workflow
+- Version tracking system
+
+### Phase 8: Polish and Testing (Week 8-9)
+
+**Goal:** Refine user experience and ensure stability
+
+**Tasks:**
+- Conduct user experience testing
+- Fix bugs and usability issues
+- Optimize performance (database queries, image loading)
+- Implement loading states and error messages
+- Add input validation improvements
+- Create user documentation or help tooltips
+- Write unit tests for critical backend logic
+- Write integration tests for API endpoints
+- Conduct security audit
+- Optimize Docker images for production
+
+**Deliverables:**
+- Stable, tested application
+- Improved user experience
+- Test coverage for critical paths
+- Production-ready deployment
+
+### Phase 9: MVP Deployment (Week 9-10)
+
+**Goal:** Deploy MVP to production environment
+
+**Tasks:**
+- Set up production hosting environment
+- Configure production database
+- Set up production file storage (S3 or equivalent)
+- Configure environment variables for production
+- Set up SSL certificates
+- Configure domain and DNS
+- Deploy application
+- Set up monitoring and logging
+- Create backup strategy
+- Document deployment process
+
+**Deliverables:**
+- Live production application
+- Monitoring and alerting system
+- Backup and recovery procedures
+- Deployment documentation
+
+### Post-MVP: Iteration and Enhancement
+
+**Based on user feedback:**
+- Collect usage analytics
+- Gather user feedback
+- Identify pain points and improvement opportunities
+- Prioritize feature enhancements
+- Begin monetization implementation
+
+## Development Guidelines
+
+### Code Organization
+
+**Monorepo Structure:**
+```
+project-root/
+├── apps/
+│   ├── frontend/          (Next.js application)
+│   └── backend/           (Express API)
+├── packages/
+│   ├── shared-types/      (Shared TypeScript types)
+│   └── shared-utils/      (Shared utilities)
+├── docker/
+│   ├── Dockerfile.frontend
+│   ├── Dockerfile.backend
+│   └── docker-compose.yml
+├── docs/
+│   └── api-documentation.md
+├── .env.example
+├── .gitignore
+├── package.json
+├── pnpm-workspace.yaml
+└── README.md
+```
+
+**Frontend Structure:**
+```
+apps/frontend/
+├── src/
+│   ├── app/               (Next.js App Router pages)
+│   ├── components/        (React components)
+│   │   ├── auth/
+│   │   ├── projects/
+│   │   ├── wizard/
+│   │   └── common/
+│   ├── lib/               (Utilities and helpers)
+│   ├── hooks/             (Custom React hooks)
+│   ├── contexts/          (React contexts)
+│   ├── services/          (API client services)
+│   ├── types/             (TypeScript types)
+│   └── styles/            (Global styles)
+├── public/                (Static assets, preview images)
+├── next.config.js
+├── tailwind.config.js
+└── tsconfig.json
+```
+
+**Backend Structure:**
+```
+apps/backend/
+├── src/
+│   ├── routes/            (API route handlers)
+│   │   ├── auth.routes.ts
+│   │   ├── projects.routes.ts
+│   │   └── generation.routes.ts
+│   ├── controllers/       (Business logic)
+│   ├── services/          (External service integrations)
+│   │   ├── sora2.service.ts
+│   │   ├── storage.service.ts
+│   │   └── queue.service.ts
+│   ├── middleware/        (Express middleware)
+│   │   ├── auth.middleware.ts
+│   │   └── validation.middleware.ts
+│   ├── models/            (Prisma client and types)
+│   ├── workers/           (Bull queue workers)
+│   ├── utils/             (Helper functions)
+│   └── config/            (Configuration files)
+├── prisma/
+│   ├── schema.prisma
+│   └── migrations/
+├── tests/
+└── tsconfig.json
+```
+
+### Coding Standards
+
+**TypeScript Usage:**
+- Strict mode enabled
+- Explicit return types for functions
+- Avoid `any` type, use `unknown` if necessary
+- Use interfaces for object shapes
+- Use type aliases for unions and complex types
+
+**Naming Conventions:**
+- PascalCase for components and classes
+- camelCase for functions, variables, and methods
+- UPPER_SNAKE_CASE for constants and environment variables
+- kebab-case for file names
+
+**Component Guidelines:**
+- Functional components with TypeScript
+- Props interfaces defined for all components
+- Extract reusable logic into custom hooks
+- Keep components focused and single-responsibility
+
+**API Design:**
+- RESTful conventions
+- Consistent response format (success/error structure)
+- Proper HTTP status codes
+- Request validation with Zod schemas
+- Error handling middleware
+
+**Database Guidelines:**
+- Use Prisma migrations for schema changes
+- Index frequently queried fields
+- Use transactions for multi-step operations
+- Implement soft deletes for user data
+
+**Security Best Practices:**
+- Never commit secrets or API keys
+- Use environment variables for configuration
+- Validate and sanitize all user inputs
+- Implement rate limiting on public endpoints
+- Use parameterized queries (Prisma handles this)
+- Hash passwords with bcrypt (min 10 rounds)
+- Use HTTPS in production
+- Implement CORS properly
+
+### Testing Strategy
+
+**Unit Tests:**
+- Test utility functions and helpers
+- Test service layer business logic
+- Test data transformation functions
+
+**Integration Tests:**
+- Test API endpoints with real database (test DB)
+- Test authentication flows
+- Test file upload functionality
+
+**E2E Tests (Future):**
+- Test complete user workflows
+- Test multi-step form submission
+- Test project editing flow
+
+### Environment Configuration
+
+**Required Environment Variables:**
+
+**Backend:**
+- `DATABASE_URL` - PostgreSQL connection string
+- `REDIS_URL` - Redis connection string
+- `JWT_SECRET` - Secret key for JWT signing
+- `SESSION_SECRET` - Secret key for session signing
+- `SORA2_API_KEY` - Sora2 API authentication key
+- `SORA2_API_URL` - Sora2 API base URL
+- `FILE_STORAGE_TYPE` - local or s3
+- `AWS_S3_BUCKET` - S3 bucket name (if using S3)
+- `AWS_ACCESS_KEY_ID` - AWS credentials (if using S3)
+- `AWS_SECRET_ACCESS_KEY` - AWS credentials (if using S3)
+- `PORT` - Server port (default 3001)
+
+**Frontend:**
+- `NEXT_PUBLIC_API_URL` - Backend API URL
+- `NEXT_PUBLIC_APP_URL` - Frontend app URL
 
 ## Next Steps After MVP
 
